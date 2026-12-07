@@ -1,5 +1,15 @@
 [
   {
+    "id": 77,
+    "title": "Srengenge Surup Ing Tambakboyo",
+    "genre": "Pop Jawa",
+    "cover_url": "https://cdn.jsdelivr.net/gh/Fatchurohman/lagu-suno-kreasiku@main/covers/1796650700354_147072.jpg",
+    "audio_url": "https://cdn.jsdelivr.net/gh/Fatchurohman/lagu-suno-kreasiku@main/mp3/1796650700354_srengenge_surup_ing_tambakboyo.mp3",
+    "karaoke_url": "",
+    "lyrics": "Belum terisi",
+    "synced_lyrics": ""
+  },
+  {
     "id": 76,
     "title": "Arah Pulang",
     "genre": "Lo-fie,shoegaze",
