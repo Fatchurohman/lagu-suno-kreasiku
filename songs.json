@@ -1,5 +1,15 @@
 [
   {
+    "id": 78,
+    "title": "Terang Di Balik Bayang",
+    "genre": "Hip-hop",
+    "cover_url": "https://cdn.jsdelivr.net/gh/Fatchurohman/lagu-suno-kreasiku@main/covers/1796855405066_148005.jpg",
+    "audio_url": "https://cdn.jsdelivr.net/gh/Fatchurohman/lagu-suno-kreasiku@main/mp3/1796855405066_bisik-sinyal-di-langit-negeri.mp3",
+    "karaoke_url": "",
+    "lyrics": "Nyusul",
+    "synced_lyrics": ""
+  },
+  {
     "id": 77,
     "title": "Srengenge Surup Ing Tambakboyo",
     "genre": "Pop Jawa",
