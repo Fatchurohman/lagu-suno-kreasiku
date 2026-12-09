@@ -869,8 +869,32 @@
           const defaultSongTitle = songObj ? songObj.title : 'Musik Suno';
 
           let lastText = '';
+          let lastLogicalW = 0;
+          let lastLogicalH = 0;
+          let cachedFontSize = 12;
           let chars = [];
           let barHeights = [];
+
+          function computeAdaptiveFontSize(charList, slotWidth, canvasHeight) {
+            const maxByHeight = Math.floor(canvasHeight * 0.30);
+            let size = Math.min(maxByHeight, slotWidth * 1.15);
+
+            ctx.font = `800 ${size}px "Segoe UI", sans-serif`;
+            let widest = 0;
+            for (let i = 0; i < charList.length; i++) {
+              if (charList[i] !== ' ') {
+                const w = ctx.measureText(charList[i]).width;
+                if (w > widest) widest = w;
+              }
+            }
+
+            const maxAllowedW = Math.max(4, slotWidth - 1);
+            if (widest > maxAllowedW) {
+              size = size * (maxAllowedW / widest);
+            }
+
+            return Math.max(7, Math.floor(size));
+          }
 
           function renderFrame() {
             if (!document.body.contains(canvas)) return;
@@ -890,11 +914,13 @@
             analyser.getByteFrequencyData(dataArray);
             ctx.clearRect(0, 0, logicalW, logicalH);
 
-            const activeText = (currentVisualizerText && currentVisualizerText.trim())
+            const rawActiveText = (currentVisualizerText && currentVisualizerText.trim())
               ? currentVisualizerText.trim()
               : defaultSongTitle;
+            const activeText = rawActiveText.toUpperCase();
 
-            if (activeText !== lastText) {
+            const textChanged = activeText !== lastText;
+            if (textChanged) {
               lastText = activeText;
               chars = Array.from(activeText);
               barHeights = new Array(chars.length).fill(2);
@@ -907,7 +933,13 @@
             const gap = slotW > 7 ? Math.min(3, slotW * 0.22) : (slotW > 3.5 ? 1 : 0.5);
             const barW = Math.max(2, slotW - gap);
 
-            const fontSize = Math.max(8, Math.min(15, Math.floor(slotW * 1.1)));
+            if (textChanged || logicalW !== lastLogicalW || logicalH !== lastLogicalH) {
+              lastLogicalW = logicalW;
+              lastLogicalH = logicalH;
+              cachedFontSize = computeAdaptiveFontSize(chars, slotW, logicalH);
+            }
+
+            const fontSize = cachedFontSize;
             const textGap = 3;
             const topPadding = fontSize + textGap + 2;
             const minBarH = 2;
@@ -921,7 +953,7 @@
             barGrad.addColorStop(0, '#0284c7');
             barGrad.addColorStop(1, '#38bdf8');
 
-            ctx.font = `bold ${fontSize}px "Segoe UI", sans-serif`;
+            ctx.font = `800 ${fontSize}px "Segoe UI", sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'bottom';
 
@@ -968,9 +1000,9 @@
               const char = chars[i];
               if (char && char !== ' ') {
                 const isActive = barH > minBarH + 8;
-                ctx.fillStyle = isActive ? '#38bdf8' : '#ffffff';
-                ctx.shadowColor = isActive ? 'rgba(56, 189, 248, 0.95)' : 'transparent';
-                ctx.shadowBlur = isActive ? 10 : 0;
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = isActive ? 'rgba(255, 255, 255, 0.45)' : 'transparent';
+                ctx.shadowBlur = isActive ? 4 : 0;
                 ctx.fillText(char, centerX, barTopY - textGap);
               }
             }
