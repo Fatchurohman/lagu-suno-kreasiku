@@ -1,5 +1,15 @@
 [
   {
+    "id": 80,
+    "title": "Beton Et Ambition",
+    "genre": "Rock Alternative",
+    "cover_url": "https://cdn.jsdelivr.net/gh/Fatchurohman/lagu-suno-kreasiku@main/covers/1797028801196_149092.jpg",
+    "audio_url": "https://cdn.jsdelivr.net/gh/Fatchurohman/lagu-suno-kreasiku@main/mp3/1797028801196_b_ton_et_ambition.mp3",
+    "karaoke_url": "",
+    "lyrics": "Menyusul",
+    "synced_lyrics": ""
+  },
+  {
     "id": 79,
     "title": "Kereta Senja Jogja",
     "genre": "Pop",
