@@ -21,12 +21,13 @@
     .card-import h2 { color: #fbbf24; }
     
     label { display: block; margin-top: 14px; font-size: 13px; color: #94a3b8; font-weight: bold; }
-    input[type="text"], input[type="password"], textarea { width: 100%; padding: 10px; margin-top: 5px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; box-sizing: border-box; }
+    input[type="text"], input[type="password"], select, textarea { width: 100%; padding: 10px; margin-top: 5px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; box-sizing: border-box; font-size: 14px; }
+    select { border-color: #38bdf8; cursor: pointer; }
     input[type="file"] { width: 100%; margin-top: 5px; padding: 8px; background: #0f172a; border-radius: 6px; border: 1px dashed #38bdf8; color: #cbd5e1; box-sizing: border-box; cursor: pointer; }
     textarea { height: 90px; resize: vertical; font-family: inherit; }
     
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 0.6fr; gap: 10px; }
-    @media (max-width: 600px) { .grid-3 { grid-template-columns: 1fr; } }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .btn { padding: 10px 16px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; transition: all 0.2s ease; }
     .btn-primary { background: #0284c7; color: #fff; width: 100%; margin-top: 20px; font-size: 16px; padding: 12px; }
@@ -50,9 +51,10 @@
     .song-item-cover { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; background: #1e293b; }
     .song-item-text { overflow: hidden; }
     .song-item-title { font-weight: bold; font-size: 15px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .song-item-genre { font-size: 12px; color: #38bdf8; }
+    .song-item-genre { font-size: 12px; color: #38bdf8; margin-top: 2px; }
     .song-badge-karaoke { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #0369a1; color: #bae6fd; margin-left: 6px; font-weight: bold; }
     .song-badge-empty { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #334155; color: #94a3b8; margin-left: 6px; }
+    .song-badge-repo { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #065f46; color: #6ee7b7; margin-left: 4px; font-weight: bold; }
     .song-actions { display: flex; gap: 6px; }
   </style>
 </head>
@@ -69,18 +71,22 @@
   <!-- PENGATURAN KONEKSI GITHUB -->
   <div class="card">
     <h2>🔑 Koneksi GitHub (Disimpan Lokal di Browsermu)</h2>
-    <div class="grid-3">
+    <div class="grid-2">
       <div>
         <label>Username GitHub:</label>
         <input type="text" id="gh_owner" value="Fatchurohman">
       </div>
       <div>
-        <label>Nama Repository:</label>
+        <label>Branch:</label>
+        <input type="text" id="gh_branch" value="main">
+      </div>
+      <div>
+        <label>Repo 1 (Utama + songs.json):</label>
         <input type="text" id="gh_repo" value="lagu-suno-kreasiku">
       </div>
       <div>
-        <label>Branch:</label>
-        <input type="text" id="gh_branch" value="main">
+        <label>Repo 2 (Gudang Media Lanjutan):</label>
+        <input type="text" id="gh_repo2" value="lagu-suno-kreasiku2">
       </div>
     </div>
     <label>GitHub Personal Access Token (PAT):</label>
@@ -104,6 +110,12 @@
   <div class="card">
     <h2>➕ Tambah Lagu Baru</h2>
     
+    <label>📦 Simpan File Media (Cover & MP3) ke Repo:</label>
+    <select id="target_media_repo">
+      <option value="repo2" selected>Repo 2 (lagu-suno-kreasiku2) — Lagu Baru</option>
+      <option value="repo1">Repo 1 (lagu-suno-kreasiku) — Repo Utama</option>
+    </select>
+
     <label>Judul Lagu:</label>
     <input type="text" id="title" placeholder="Contoh: Cinta Musim Durian">
     
@@ -144,6 +156,12 @@
       <input type="hidden" id="edit_old_karaoke">
       <input type="hidden" id="edit_old_synced">
 
+      <label>📦 Tujuan Repo Jika Ganti File Media:</label>
+      <select id="edit_target_media_repo">
+        <option value="repo2">Repo 2 (lagu-suno-kreasiku2)</option>
+        <option value="repo1">Repo 1 (lagu-suno-kreasiku)</option>
+      </select>
+
       <label>Judul Lagu:</label>
       <input type="text" id="edit_title">
 
@@ -179,8 +197,11 @@
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('gh_owner').value = localStorage.getItem('gh_owner') || 'Fatchurohman';
       document.getElementById('gh_repo').value = localStorage.getItem('gh_repo') || 'lagu-suno-kreasiku';
+      document.getElementById('gh_repo2').value = localStorage.getItem('gh_repo2') || 'lagu-suno-kreasiku2';
       document.getElementById('gh_branch').value = localStorage.getItem('gh_branch') || 'main';
       document.getElementById('gh_token').value = localStorage.getItem('gh_token') || '';
+
+      updateRepoDropdownLabels();
 
       if (getConfig().token && getConfig().owner && getConfig().repo) {
         fetchAdminSongs();
@@ -191,9 +212,34 @@
       return {
         owner: document.getElementById('gh_owner').value.trim(),
         repo: document.getElementById('gh_repo').value.trim(),
+        repo2: document.getElementById('gh_repo2').value.trim(),
         branch: document.getElementById('gh_branch').value.trim() || 'main',
         token: document.getElementById('gh_token').value.trim()
       };
+    }
+
+    function updateRepoDropdownLabels() {
+      const cfg = getConfig();
+      const r1 = cfg.repo || 'lagu-suno-kreasiku';
+      const r2 = cfg.repo2 || 'lagu-suno-kreasiku2';
+
+      const addSelect = document.getElementById('target_media_repo');
+      addSelect.options[0].text = `Repo 2 (${r2}) — Lagu Baru`;
+      addSelect.options[1].text = `Repo 1 (${r1}) — Repo Utama`;
+
+      const editSelect = document.getElementById('edit_target_media_repo');
+      editSelect.options[0].text = `Repo 2 (${r2})`;
+      editSelect.options[1].text = `Repo 1 (${r1})`;
+    }
+
+    function resolveTargetRepoName(selectId) {
+      const cfg = getConfig();
+      const choice = document.getElementById(selectId).value;
+      if (choice === 'repo2') {
+        if (!cfg.repo2) throw new Error('Nama Repo 2 belum diisi di pengaturan Koneksi GitHub!');
+        return cfg.repo2;
+      }
+      return cfg.repo;
     }
 
     function simpanConfigGitHub() {
@@ -201,13 +247,16 @@
       const st = document.getElementById('configStatus');
       if (!cfg.owner || !cfg.repo || !cfg.token) {
         st.style.color = '#ef4444';
-        st.innerText = '❌ Username, Nama Repo, dan Token wajib diisi!';
+        st.innerText = '❌ Username, Repo 1, dan Token wajib diisi!';
         return;
       }
       localStorage.setItem('gh_owner', cfg.owner);
       localStorage.setItem('gh_repo', cfg.repo);
+      localStorage.setItem('gh_repo2', cfg.repo2);
       localStorage.setItem('gh_branch', cfg.branch);
       localStorage.setItem('gh_token', cfg.token);
+
+      updateRepoDropdownLabels();
       st.style.color = '#22c55e';
       st.innerText = '✅ Koneksi tersimpan! Memuat daftar lagu...';
       fetchAdminSongs();
@@ -248,10 +297,11 @@
       return trimmed;
     }
 
-    async function uploadFileToGitHub(filePath, file) {
+    async function uploadFileToGitHub(filePath, file, targetRepo) {
       const cfg = getConfig();
+      const repoName = targetRepo || cfg.repo;
       const base64Content = await fileToBase64(file);
-      const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${filePath}`;
+      const apiUrl = `https://api.github.com/repos/${cfg.owner}/${repoName}/contents/${filePath}`;
 
       const res = await fetch(apiUrl, {
         method: 'PUT',
@@ -269,10 +319,10 @@
 
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.message || 'Gagal upload file ke GitHub');
+        throw new Error(`Gagal upload ke ${repoName}: ${err.message || 'Error API GitHub'}`);
       }
 
-      return `https://cdn.jsdelivr.net/gh/${cfg.owner}/${cfg.repo}@${cfg.branch}/${filePath}`;
+      return `https://cdn.jsdelivr.net/gh/${cfg.owner}/${repoName}@${cfg.branch}/${filePath}`;
     }
 
     async function saveSongsJsonToGitHub(songsArray, commitMessage) {
@@ -306,7 +356,7 @@
       songsJsonSha = data.content.sha;
     }
 
-    // 1. FETCH DAFTAR LAGU DARI GITHUB
+    // 1. FETCH DAFTAR LAGU DARI GITHUB (SELALU DARI REPO 1)
     async function fetchAdminSongs() {
       const cfg = getConfig();
       const container = document.getElementById('songListAdmin');
@@ -376,7 +426,6 @@
         statusDiv.style.color = '#fbbf24';
         statusDiv.innerText = '⏳ Membaca file songs_rows.json...';
 
-        // Pastikan SHA songs.json terbaru sudah termuat
         if (!songsJsonSha) await fetchAdminSongs();
 
         const rawText = await file.text();
@@ -407,7 +456,6 @@
             existingMap.set(id, cleanSong);
             addedCount++;
           } else {
-            // Update jika judulnya sama dan link lama masih supabase
             const cur = existingMap.get(id);
             if (cur.title === cleanSong.title) {
               existingMap.set(id, cleanSong);
@@ -435,6 +483,18 @@
       }
     }
 
+    function detectRepoLabel(audioUrl) {
+      const cfg = getConfig();
+      if (!audioUrl) return '';
+      if (cfg.repo2 && audioUrl.includes(`/${cfg.repo2}@`)) {
+        return `<span class="song-badge-repo">Repo 2</span>`;
+      }
+      if (cfg.repo && audioUrl.includes(`/${cfg.repo}@`)) {
+        return `<span class="song-badge-empty">Repo 1</span>`;
+      }
+      return '';
+    }
+
     function renderAdminSongs() {
       const container = document.getElementById('songListAdmin');
       const badge = document.getElementById('songCountBadge');
@@ -449,13 +509,14 @@
         const karaokeTag = (song.karaoke_url && song.karaoke_url.trim() !== '') 
           ? `<span class="song-badge-karaoke">🎤 Karaoke Ready</span>` 
           : `<span class="song-badge-empty">Tanpa Karaoke</span>`;
+        const repoTag = detectRepoLabel(song.audio_url);
 
         return `
           <div class="song-item">
             <div class="song-item-info">
               <img class="song-item-cover" loading="lazy" src="${song.cover_url || 'https://placehold.co/50x50/1e293b/38bdf8?text=🎵'}" onerror="this.src='https://placehold.co/50x50/1e293b/38bdf8?text=🎵'" alt="Cover">
               <div class="song-item-text">
-                <div class="song-item-title">${song.title} ${karaokeTag}</div>
+                <div class="song-item-title">#${song.id} - ${song.title} ${karaokeTag} ${repoTag}</div>
                 <div class="song-item-genre">${song.genre}</div>
               </div>
             </div>
@@ -494,28 +555,29 @@
       }
 
       try {
+        const targetRepo = resolveTargetRepoName('target_media_repo');
         btnSubmit.disabled = true;
-        btnSubmit.innerText = '⏳ Mengunggah ke GitHub...';
+        btnSubmit.innerText = `⏳ Mengunggah ke ${targetRepo}...`;
         statusDiv.style.color = '#f59e0b';
 
         const timestamp = Date.now();
 
-        statusDiv.innerText = '⏳ 1/3 Mengunggah Cover...';
+        statusDiv.innerText = `⏳ 1/3 Mengunggah Cover ke ${targetRepo}...`;
         const coverPath = `covers/${timestamp}_${sanitizeFileName(coverFile.name)}`;
-        const coverUrl = await uploadFileToGitHub(coverPath, coverFile);
+        const coverUrl = await uploadFileToGitHub(coverPath, coverFile, targetRepo);
 
-        statusDiv.innerText = '⏳ 2/3 Mengunggah MP3 Utama...';
+        statusDiv.innerText = `⏳ 2/3 Mengunggah MP3 Utama ke ${targetRepo}...`;
         const audioPath = `mp3/${timestamp}_${sanitizeFileName(audioFile.name)}`;
-        const audioUrl = await uploadFileToGitHub(audioPath, audioFile);
+        const audioUrl = await uploadFileToGitHub(audioPath, audioFile, targetRepo);
 
         let karaokeUrl = '';
         if (karaokeFile) {
-          statusDiv.innerText = '⏳ Mengunggah MP3 Karaoke...';
+          statusDiv.innerText = `⏳ Mengunggah MP3 Karaoke ke ${targetRepo}...`;
           const karaokePath = `karaoke/${timestamp}_${sanitizeFileName(karaokeFile.name)}`;
-          karaokeUrl = await uploadFileToGitHub(karaokePath, karaokeFile);
+          karaokeUrl = await uploadFileToGitHub(karaokePath, karaokeFile, targetRepo);
         }
 
-        statusDiv.innerText = '⏳ 3/3 Memperbarui songs.json...';
+        statusDiv.innerText = `⏳ 3/3 Memperbarui songs.json di ${cfg.repo}...`;
         const maxId = songsCache.reduce((max, s) => Math.max(max, Number(s.id) || 0), 0);
         const newSong = {
           id: maxId + 1,
@@ -532,7 +594,7 @@
         await saveSongsJsonToGitHub(songsCache, `Tambah lagu: ${title}`);
 
         statusDiv.style.color = '#22c55e';
-        statusDiv.innerText = '✅ Berhasil! Lagu & songs.json tersimpan di GitHub.';
+        statusDiv.innerText = `✅ Berhasil! Media tersimpan di ${targetRepo} & daftar lagu diperbarui di ${cfg.repo}.`;
 
         document.getElementById('title').value = '';
         document.getElementById('genre').value = '';
@@ -553,6 +615,7 @@
 
     // 4. OPEN & CLOSE EDIT MODAL
     function openEditModal(id) {
+      const cfg = getConfig();
       const song = songsCache.find(s => String(s.id) === String(id));
       if (!song) return;
 
@@ -565,6 +628,10 @@
       document.getElementById('edit_old_audio').value = song.audio_url || '';
       document.getElementById('edit_old_karaoke').value = song.karaoke_url || '';
       document.getElementById('edit_old_synced').value = song.synced_lyrics || '';
+
+      // Otomatis deteksi lagu ini awalnya pakai repo 1 atau repo 2
+      const isRepo2 = cfg.repo2 && (song.audio_url || '').includes(`/${cfg.repo2}@`);
+      document.getElementById('edit_target_media_repo').value = isRepo2 ? 'repo2' : 'repo1';
 
       document.getElementById('edit_cover_file').value = '';
       document.getElementById('edit_audio_file').value = '';
@@ -604,6 +671,7 @@
       }
 
       try {
+        const targetRepo = resolveTargetRepoName('edit_target_media_repo');
         btnUpdate.disabled = true;
         btnUpdate.innerText = '⏳ Menyimpan...';
         editStatus.style.color = '#f59e0b';
@@ -611,16 +679,16 @@
         const timestamp = Date.now();
 
         if (coverFile) {
-          editStatus.innerText = '⏳ Mengunggah Cover baru...';
-          cover_url = await uploadFileToGitHub(`covers/${timestamp}_${sanitizeFileName(coverFile.name)}`, coverFile);
+          editStatus.innerText = `⏳ Mengunggah Cover baru ke ${targetRepo}...`;
+          cover_url = await uploadFileToGitHub(`covers/${timestamp}_${sanitizeFileName(coverFile.name)}`, coverFile, targetRepo);
         }
         if (audioFile) {
-          editStatus.innerText = '⏳ Mengunggah Audio Utama baru...';
-          audio_url = await uploadFileToGitHub(`mp3/${timestamp}_${sanitizeFileName(audioFile.name)}`, audioFile);
+          editStatus.innerText = `⏳ Mengunggah Audio Utama baru ke ${targetRepo}...`;
+          audio_url = await uploadFileToGitHub(`mp3/${timestamp}_${sanitizeFileName(audioFile.name)}`, audioFile, targetRepo);
         }
         if (karaokeFile) {
-          editStatus.innerText = '⏳ Mengunggah Audio Karaoke baru...';
-          karaoke_url = await uploadFileToGitHub(`karaoke/${timestamp}_${sanitizeFileName(karaokeFile.name)}`, karaokeFile);
+          editStatus.innerText = `⏳ Mengunggah Audio Karaoke baru ke ${targetRepo}...`;
+          karaoke_url = await uploadFileToGitHub(`karaoke/${timestamp}_${sanitizeFileName(karaokeFile.name)}`, karaokeFile, targetRepo);
         }
 
         editStatus.innerText = '⏳ Memperbarui songs.json...';
