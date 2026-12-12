@@ -1,5 +1,15 @@
 [
   {
+    "id": 81,
+    "title": "My Identity",
+    "genre": "Soft Rock",
+    "cover_url": "https://cdn.jsdelivr.net/gh/Fatchurohman/lagu-suno-kreasiku2@main/covers/1797042546371_149267.jpg",
+    "audio_url": "https://cdn.jsdelivr.net/gh/Fatchurohman/lagu-suno-kreasiku2@main/mp3/1797042546371_my-identity.mp3",
+    "karaoke_url": "",
+    "lyrics": "[Verse 1]\nSilver hair in the monitor’s glow\nWhile the rest of the neighborhood sleeps down below\nSixty-plus years, yeah, the clock keeps on turning\nStill my fingers are typing, my spirit still burning\nNo fancy degrees on the wall where I sit\nJust a heart full of purpose, a mind full of grit\nBuilding tools for the people, a helping hand\nTurning simple ideas to a working plan.\n​[Chorus]\nIt’s my identity, line by line\nHTML and CSS, making logic shine\nJavaScript running through the midnight hour\nPushing every commit with a quiet power\nDeploy to the cloud, let the good work flow\nAge is just a number when you build to grow\nYeah, this code is my legacy, this code is me\nMy identity.\n​[Verse 2]\nDebugging the errors, fixing every bug\nWith a warm cup of coffee inside my mug\nLinking up the sheets with an API call\nMaking lightweight apps that can serve us all\nNo need for the noise, no need for the fame\nJust a pulsing green dot and a humble name\nFrom a single-file script to a live webpage\nWriting useful chapters on a digital stage.\n​[Chorus]\nIt’s my identity, line by line\nHTML and CSS, making logic shine\nJavaScript running through the midnight hour\nPushing every commit with a quiet power\nDeploy to the cloud, let the good work flow\nAge is just a number when you build to grow\nYeah, this code is my legacy, this code is me\nMy identity.\n​[Outro]\nLine by line...\nCommit by commit...\nStill building, still learning\nNever gonna quit\nFrom the local host to the world outside\nThis is my identity...\nMy pride.",
+    "synced_lyrics": ""
+  },
+  {
     "id": 80,
     "title": "Beton Et Ambition",
     "genre": "Rock Alternative",
